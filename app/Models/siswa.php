@@ -9,6 +9,17 @@ class siswa extends Model
 {
     //
     protected $table = 'datasiswa';
-    protected $fillable = ['nama', 'bb', 'tb'];
+    protected $fillable = [
+        'id',
+        'nama',
+        'tb',
+        'bb'
+    ];
+    protected $primaryKey = 'idsiswa';
+
+    public function admin() {
+        return $this->belongsTo(admin::class, 'id');
+    }
+    
     use HasFactory;
 }

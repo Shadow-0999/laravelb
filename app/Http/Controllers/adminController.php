@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\admin;
 use App\Models\siswa;
+use App\Models\guru;
 use Illuminate\Support\Facades\Hash;
 use Exception;
 
@@ -49,12 +50,31 @@ class adminController extends Controller
                 'password' => 'required|string|min:8',
                 'role' => 'required|string|in:admin,guru,siswa',
             ]);
-            admin::create([
+
+            // Create admin account
+            $admin = admin::create([
                 'username' => $request->username,
                 'password' => Hash::make($request->password),
                 'role' => $request->role,
             ]);
-            return redirect()->back()->with('error', 'Registrasi berhasil!');
+
+            // Create related records based on role
+            if ($request->role === 'guru') {
+                guru::create([
+                    'id' => $admin->id,
+                    'nama' => $request->nama_guru,
+                    'mapel' => $request->mapel
+                ]);
+            } elseif ($request->role === 'siswa') {
+                siswa::create([
+                    'id' => $admin->id,
+                    'nama' => $request->nama_siswa,
+                    'tb' => $request->tb,
+                    'bb' => $request->bb
+                ]);
+            }
+
+            return redirect()->route('login')->with('success', 'Registrasi berhasil!');
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Registrasi gagal: ' . $e->getMessage());
         }

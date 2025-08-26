@@ -4,18 +4,36 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\siswa;
-
+use App\Models\guru;
 
 class siswaController extends Controller
 {
     //
     public function home()
     {
-    if (!session()->has('admin_id')) {
-    return redirect()->route('login');
-    }
-    $siswa = siswa::all();
-    return view('home', compact('siswa'));
+        if (!session()->has('admin_id')) {
+        return redirect()->route('login');
+        }
+
+        $role = session('admin_role');
+        $id = session('admin_id');
+        $daftarSiswa = siswa::all(); // Get all students for every role
+
+        switch ($role) {
+            case 'admin':
+                return view('home', compact('daftarSiswa'));
+            
+            case 'guru':
+                $guru = guru::where('id', $id)->first();
+                return view('home', compact('guru', 'daftarSiswa'));
+            
+            case 'siswa':
+                $siswa = siswa::where('id', $id)->first();
+                return view('home', compact('siswa', 'daftarSiswa'));
+            
+            default:
+                return redirect()->route('login');
+        }
     }
 
     public function create()

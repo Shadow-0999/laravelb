@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->string('judul');
-            $table->string('isi');
-            $table->string('detil');
+            $table->text('isi');
+            $table->text('detil');
         });
     }
 
