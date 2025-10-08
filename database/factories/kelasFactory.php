@@ -7,7 +7,7 @@ use App\Models\guru;   // ✅ tambahkan ini
 use App\Models\walas;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ *  @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\konten>
  */
 class kelasFactory extends Factory
 {

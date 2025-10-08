@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\kbm;
 use Illuminate\Database\Seeder;
 use App\Models\User;
 use App\Models\siswa;
@@ -63,5 +64,6 @@ foreach ($guruRandom as $guru) {
                 }
             }
         }
+        kbm::factory(5)->create();
     }
 }

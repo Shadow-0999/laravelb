@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\kbmController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\adminController;
 use App\Http\Controllers\siswaController;
@@ -21,3 +22,6 @@ Route::get('/logout', [adminController::class, 'logout'])->name('logout');
 Route::get('/register', [adminController::class, 'formregister'])->name('register');
 Route::post('/register', [adminController::class, 'prosesRegister'])->name('register.post');
 Route::get('/detil/{id}', [kontenController::class, 'detil'])->name('detil');
+Route::get('/kbm', [kbmController::class, 'index']);
+Route::get('/kbm/guru/{idguru}', [kbmController::class, 'showGuru']);
+Route::get('/kbm/kelas/{idwalas}', [kbmController::class, 'showKelas']);

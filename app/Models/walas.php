@@ -27,5 +27,11 @@ class walas extends Model
     {
         return $this->hasMany(kelas::class, 'idwalas', 'idwalas');
     }
+public function kbm()
+{
+    return $this->hasMany(kbm::class, 'idwalas', 'idwalas');
+}
+
+
 }
 

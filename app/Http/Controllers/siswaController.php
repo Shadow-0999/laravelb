@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\siswa;
 use App\Models\guru;
 use App\Models\admin;
+use App\Models\kbm;
+use App\Models\walas; // tambahkan jika kamu punya model walas
 use Illuminate\Support\Facades\Hash;
 
 class siswaController extends Controller
@@ -20,19 +22,48 @@ class siswaController extends Controller
         $role = session('admin_role');
         $id   = session('admin_id');
 
-        $daftarSiswa = siswa::all();
-
         switch ($role) {
             case 'admin':
-                return view('home', compact('daftarSiswa'));
+                // Admin melihat semua siswa dan semua jadwal KBM
+                $daftarSiswa = siswa::all();
+                $daftarKbm   = kbm::with(['guru', 'walas'])->get();
+                return view('home', compact('daftarSiswa', 'daftarKbm'));
 
             case 'guru':
-                $guru = guru::where('id', $id)->first();
-                return view('home', compact('guru', 'daftarSiswa'));
+                // Guru dilihat berdasarkan kolom 'id' (FK ke dataadmin)
+                $guru = guru::with([
+                    'kbm.walas',             // jadwal mengajar
+                    'walas.kelas.siswa',     // jika guru ini juga wali kelas
+                ])->where('id', $id)->first();
+
+                if (!$guru) {
+                    return back()->with('error', 'Data guru tidak ditemukan untuk akun ini.');
+                }
+
+                return view('home', compact('guru'));
+
+            case 'walas':
+                // Wali kelas bisa lihat siswanya + guru pengajar di kelasnya
+                $walas = walas::with([
+                    'kelas.siswa',
+                    'kbm.guru'
+                ])->where('idguru', $id)->first();
+
+                if (!$walas) {
+                    return back()->with('error', 'Data wali kelas tidak ditemukan untuk akun ini.');
+                }
+
+                return view('home', compact('walas'));
 
             case 'siswa':
-                $siswa = siswa::where('id', $id)->first();
-                return view('home', compact('siswa', 'daftarSiswa'));
+                // Siswa melihat data dirinya + wali kelas + guru
+                $siswa = siswa::with(['kelas.walas.kbm.guru'])->where('id', $id)->first();
+
+                if (!$siswa) {
+                    return back()->with('error', 'Data siswa tidak ditemukan untuk akun ini.');
+                }
+
+                return view('home', compact('siswa'));
 
             default:
                 return redirect()->route('login');
@@ -76,18 +107,17 @@ class siswaController extends Controller
 
     // ================= EDIT / UPDATE =================
     public function edit($idsiswa)
-{
-    $siswa = siswa::findOrFail($idsiswa);
-    return view('siswa.edit', compact('siswa'));
-}
+    {
+        $siswa = siswa::findOrFail($idsiswa);
+        return view('siswa.edit', compact('siswa'));
+    }
 
-public function update(Request $request, $idsiswa)
-{
-    $siswa = siswa::findOrFail($idsiswa);
-    $siswa->update($request->only('nama', 'tb', 'bb'));
-    return redirect()->route('home')->with('success', 'Siswa berhasil diperbarui!');
-}
-
+    public function update(Request $request, $idsiswa)
+    {
+        $siswa = siswa::findOrFail($idsiswa);
+        $siswa->update($request->only('nama', 'tb', 'bb'));
+        return redirect()->route('home')->with('success', 'Siswa berhasil diperbarui!');
+    }
 
     // ================= DELETE =================
     public function destroy($id)
